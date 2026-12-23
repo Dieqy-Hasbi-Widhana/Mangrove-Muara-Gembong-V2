@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: #e9eff1;
+      background: #ffffff;
       min-height: 100vh;
       display: flex;
       align-items: center;
@@ -178,7 +178,7 @@
       .legend-card { padding: 11px 13px; }
       .legend-items { gap: 8px 12px; }
     }
-    .credit { width: 100%; max-width: 1040px; margin-top: 8px; font-size: 10px; line-height: 1.6; color: #475569; }
+    .credit { width: 100%; max-width: min(1040px, max(360px, calc((100vh - 90px) * 1.557))); padding: 0; margin-top: 8px; font-size: 10px; line-height: 1.6; color: #475569; }
   </style>
 </head>
 <body>
@@ -192,11 +192,11 @@
         <div class="select-wrap">
           <select id="edition-select" class="ui-select" aria-label="Edisi mangrove">
             <option value="">Sembunyikan layer</option>
-            <option value="2025">Mangrove 2025</option>
+            <option value="2025" selected>Mangrove 2025</option>
             <option value="2024">Mangrove 2024</option>
             <option value="2023">Mangrove 2023</option>
             <option value="2022">Mangrove 2022</option>
-            <option value="2021" selected>Mangrove 2021</option>
+            <option value="2021">Mangrove 2021</option>
           </select>
           <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9" />
@@ -233,7 +233,7 @@
 
     <div class="ctrl-bottom-right">
       <div class="info-popover" id="info-popover" role="dialog" aria-label="Informasi dan statistik edisi">
-        <h4 id="info-title">Mangrove 2021 — Muara Gembong / Ci Tarum</h4>
+        <h4 id="info-title">Mangrove 2025 — Muara Gembong / Ci Tarum</h4>
         <div id="info-desc">
           Poligon vektor hasil digitasi langsung dari tangkapan layar <strong>PPEPD KLH/BPLH</strong> (skala <code>300 m</code> = 52 px &rarr; <strong>5,77 m/px</strong>).
         </div>
@@ -305,7 +305,7 @@
 
       const overlayGroup = L.layerGroup().addTo(map);
       let customGeoJsonLayer = null;
-      let activeEdition = "2021";
+      let activeEdition = "2025";
       const hiddenClasses = new Set();
 
       function normalizeClass(raw) {
@@ -320,7 +320,7 @@
         const titleInfo = document.getElementById("info-title");
         const descInfo = document.getElementById("info-desc");
         const statGrid = document.getElementById("stat-grid");
-        const yr = activeEdition || "2021";
+        const yr = activeEdition || "2025";
         const s = STATS_BY_YEAR[yr];
         titleInfo.textContent = "Mangrove " + yr + " — Muara Gembong / Ci Tarum";
         descInfo.innerHTML = "Poligon dijiplak otomatis dari tangkapan layar pengguna untuk edisi ini. Di luar bidang gambar memakai data sebelumnya. Bukan data vektor resmi.";
@@ -427,7 +427,7 @@
                 layer.bindPopup("<strong>" + nama + "</strong><br><span class='popup-badge' style='background:" + st.fill + ";color:" + st.text + ";'>" + kelasRaw + "</span>");
               }
             });
-            activeEdition = activeEdition || "2021";
+            activeEdition = activeEdition || "2025";
             document.getElementById("edition-select").value = activeEdition;
             renderOverlay();
             const bounds = customGeoJsonLayer.getBounds();
