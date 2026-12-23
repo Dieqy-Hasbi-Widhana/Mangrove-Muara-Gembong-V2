@@ -14,15 +14,15 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
       padding: 14px;
       color: #1f2937;
     }
     .map-shell {
       position: relative;
       width: 100%;
-      max-width: 1040px;
-      height: 580px;
-      min-height: 440px;
+      max-width: min(1040px, max(360px, calc((100vh - 90px) * 1.557)));
+      aspect-ratio: 1.557;
       border-radius: 14px;
       overflow: hidden;
       background: #cfd9dc;
@@ -33,7 +33,7 @@
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       max-width: none; border-radius: 0; border: none; z-index: 9999;
     }
-    #map { width: 100%; height: 100%; background: #cfd9dc; }
+    #map { position: absolute; inset: 0; background: #cfd9dc; }
     .leaflet-control-zoom, .leaflet-control-attribution { display: none !important; }
 
     .ctrl-top-left {
@@ -172,11 +172,13 @@
     }
     @media (max-width: 600px) {
       body { padding: 8px; }
-      .map-shell { height: 460px; }
+      .map-shell { aspect-ratio: auto; height: 360px; }
+      .info-popover { max-height: 260px; overflow-y: auto; }
       .ui-btn, .ui-select { font-size: 12.5px; padding: 9px 11px; }
       .legend-card { padding: 11px 13px; }
       .legend-items { gap: 8px 12px; }
     }
+    .credit { width: 100%; max-width: 1040px; margin-top: 8px; font-size: 10px; line-height: 1.6; color: #475569; }
   </style>
 </head>
 <body>
@@ -185,18 +187,6 @@
 
     <div class="ctrl-top-left">
       <div class="ctrl-row">
-        <button type="button" class="ui-btn" id="btn-reset" title="Kembali ke tampilan penuh area Muara Gembong">
-          Area penuh
-        </button>
-        <button type="button" class="ui-btn" id="btn-fullscreen" title="Layar penuh">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-            <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-            <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-            <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-          </svg>
-          <span id="fullscreen-label">Layar penuh</span>
-        </button>
       </div>
       <div class="ctrl-row">
         <div class="select-wrap">
@@ -249,17 +239,13 @@
         </div>
         <div class="stat-grid" id="stat-grid"></div>
         <div class="info-actions">
-          <div class="mini-row">
-            <button type="button" class="mini-btn active" id="base-gray">Light Gray</button>
-            <button type="button" class="mini-btn" id="base-sat">Satelit Esri</button>
-          </div>
           <label class="upload-label" for="geojson-upload">+ Ganti dengan GeoJSON Resmi (.geojson)</label>
           <input type="file" id="geojson-upload" accept=".geojson,.json" />
           <div id="upload-status" class="meta"></div>
         </div>
         <div class="meta">
           Warna peta: Lebat #346f3b &middot; Sedang #7db981 &middot; Jarang #c9e0b5<br />
-          Basemap: Esri World Light Gray Canvas / World Imagery
+          Basemap: Esri World Imagery
         </div>
       </div>
       <button type="button" class="info-btn" id="btn-info" aria-label="Informasi peta" title="Informasi &amp; statistik edisi">
@@ -268,13 +254,15 @@
     </div>
   </div>
 
+  <footer class="credit">
+    <div>Sumber data mangrove: digitasi dari tangkapan layar <a href="https://ppepd.kemenlh.go.id/mangrove/dashboard" target="_blank" rel="noopener">Dashboard Ekosistem Mangrove PPEPD, KLH/BPLH</a> (bukan data vektor resmi). Citra satelit: Esri, Maxar, Earthstar Geographics, and the GIS User Community.</div>
+    <div>Data Visual Interaktif: Dieqy Hasbi Widhana</div>
+  </footer>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script>
     (function () {
-      const TARGET_BOUNDS = [
-        [-5.954859, 106.970729],
-        [-5.919611, 107.021437]
-      ];
+      const TARGET_BOUNDS = [[-5.954329, 106.984799], [-5.920111, 107.020942]];
 
       const CLASS_STYLE = {
         lebat: { label: "Lebat", fill: "#346f3b", stroke: "#275f1f", opacity: 0.90, text: "#ffffff" },
@@ -289,25 +277,26 @@
       const map = L.map("map", {
         center: [-5.937235, 107.002833],
         zoom: 14,
-        minZoom: 11,
+        minZoom: 9,
         maxZoom: 18,
         zoomControl: false,
+        zoomSnap: 0,
         attributionControl: false
       });
-      map.fitBounds(TARGET_BOUNDS, { padding: [0, 0] });
+      // Tampilan awal: tepi kanan (timur) dikunci di 107.01875
+      const VIEW = { west: 106.96653, east: 107.01875, lat: -5.93720 };
+      const fitData = function () {
+        map.invalidateSize();
+        const zoom = Math.log2(map.getSize().x * 360 / (256 * (VIEW.east - VIEW.west)));
+        map.setView([VIEW.lat, (VIEW.west + VIEW.east) / 2], zoom, { animate: false });
+      };
+      fitData();
+      window.addEventListener("resize", fitData);
 
-      const lightGrayBase = L.tileLayer(
-        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 16 }
-      ).addTo(map);
-      const lightGrayLabels = L.tileLayer(
-        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-        { maxZoom: 16 }
-      ).addTo(map);
       const satelliteBase = L.tileLayer(
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         { maxZoom: 18 }
-      );
+      ).addTo(map);
 
       const scaleCtrl = L.control.scale({
         position: "bottomleft", metric: true, imperial: false, maxWidth: 100
@@ -397,33 +386,8 @@
       }
 
       renderOverlay();
-
-      document.getElementById("btn-reset").addEventListener("click", function () {
-        map.fitBounds(TARGET_BOUNDS, { padding: [0, 0] });
-      });
       document.getElementById("btn-zoom-in").addEventListener("click", function () { map.zoomIn(); });
       document.getElementById("btn-zoom-out").addEventListener("click", function () { map.zoomOut(); });
-
-      const shell = document.getElementById("map-shell");
-      const fsLabel = document.getElementById("fullscreen-label");
-      function updateFsState(isFs) {
-        shell.classList.toggle("is-fullscreen", isFs);
-        fsLabel.textContent = isFs ? "Keluar layar penuh" : "Layar penuh";
-        setTimeout(function () { map.invalidateSize(); }, 180);
-      }
-      document.getElementById("btn-fullscreen").addEventListener("click", function () {
-        const isNativeFs = !!document.fullscreenElement;
-        const isCssFs = shell.classList.contains("is-fullscreen");
-        if (!isNativeFs && !isCssFs) {
-          if (shell.requestFullscreen) {
-            shell.requestFullscreen().then(function () { updateFsState(true); }).catch(function () { updateFsState(true); });
-          } else { updateFsState(true); }
-        } else {
-          if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
-          updateFsState(false);
-        }
-      });
-      document.addEventListener("fullscreenchange", function () { updateFsState(!!document.fullscreenElement); });
 
       document.getElementById("edition-select").addEventListener("change", function (e) {
         customGeoJsonLayer = null;
@@ -445,25 +409,6 @@
       btnInfo.addEventListener("click", function (e) { e.stopPropagation(); infoPopover.classList.toggle("open"); });
       infoPopover.addEventListener("click", function (e) { e.stopPropagation(); });
       document.addEventListener("click", function () { infoPopover.classList.remove("open"); });
-
-      const btnGray = document.getElementById("base-gray");
-      const btnSat = document.getElementById("base-sat");
-      btnGray.addEventListener("click", function () {
-        if (!map.hasLayer(lightGrayBase)) {
-          map.removeLayer(satelliteBase);
-          lightGrayBase.addTo(map);
-          lightGrayLabels.addTo(map);
-        }
-        btnGray.classList.add("active"); btnSat.classList.remove("active");
-      });
-      btnSat.addEventListener("click", function () {
-        if (!map.hasLayer(satelliteBase)) {
-          map.removeLayer(lightGrayBase);
-          map.removeLayer(lightGrayLabels);
-          satelliteBase.addTo(map);
-        }
-        btnSat.classList.add("active"); btnGray.classList.remove("active");
-      });
 
       document.getElementById("geojson-upload").addEventListener("change", function (e) {
         const file = e.target.files && e.target.files[0];
