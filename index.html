@@ -85,6 +85,7 @@
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12); padding: 14px 18px;
     }
     .legend-title {
+      display: none !important;
       font-size: 13.5px; font-weight: 700; color: #263238;
       margin-bottom: 10px; letter-spacing: -0.01em;
     }
@@ -223,9 +224,6 @@
           <span class="legend-item" data-kelas="sedang" title="Filter kelas Sedang">
             <span class="swatch swatch-sedang"></span>Sedang
           </span>
-          <span class="legend-item" data-kelas="lain" title="Filter kelas lain">
-            <span class="swatch swatch-lain"></span>Kelas lain / tidak tercatat
-          </span>
         </div>
       </div>
       <div id="scale-anchor"></div>
@@ -235,7 +233,7 @@
       <div class="info-popover" id="info-popover" role="dialog" aria-label="Informasi dan statistik edisi">
         <h4 id="info-title">Mangrove 2025 — Muara Gembong / Ci Tarum</h4>
         <div id="info-desc">
-          Poligon vektor hasil digitasi langsung dari tangkapan layar <strong>PPEPD KLH/BPLH</strong> (skala <code>300 m</code> = 52 px &rarr; <strong>5,77 m/px</strong>).
+          Poligon vektor hasil digitasi langsung <strong>PPEPD KLH/BPLH</strong> (skala <code>300 m</code> = 52 px &rarr; <strong>5,77 m/px</strong>).
         </div>
         <div class="stat-grid" id="stat-grid"></div>
         <div class="info-actions">
@@ -255,7 +253,7 @@
   </div>
 
   <footer class="credit">
-    <div>Sumber data mangrove: digitasi dari tangkapan layar <a href="https://ppepd.kemenlh.go.id/mangrove/dashboard" target="_blank" rel="noopener">Dashboard Ekosistem Mangrove PPEPD, KLH/BPLH</a> (bukan data vektor resmi). Citra satelit: Esri, Maxar, Earthstar Geographics, and the GIS User Community.</div>
+    <div>Sumber data mangrove: digitasi <a href="https://ppepd.kemenlh.go.id/mangrove/dashboard" target="_blank" rel="noopener">Dashboard Ekosistem Mangrove PPEPD, KLH/BPLH</a> (bukan data vektor resmi). Citra satelit: Esri, Maxar, Earthstar Geographics, and the GIS User Community.</div>
     <div>Data Visual Interaktif: Dieqy Hasbi Widhana</div>
   </footer>
 
@@ -323,7 +321,7 @@
         const yr = activeEdition || "2025";
         const s = STATS_BY_YEAR[yr];
         titleInfo.textContent = "Mangrove " + yr + " — Muara Gembong / Ci Tarum";
-        descInfo.innerHTML = "Poligon dijiplak otomatis dari tangkapan layar pengguna untuk edisi ini. Di luar bidang gambar memakai data sebelumnya. Bukan data vektor resmi.";
+        descInfo.innerHTML = "Poligon dijiplak otomatis untuk edisi ini. Di luar bidang gambar memakai data sebelumnya. Bukan data vektor resmi.";
         if (s) {
           statGrid.innerHTML =
             "<div class='stat-box'><strong>" + s.lebat[1].toFixed(1).replace(".", ",") + " ha</strong><span>Lebat (" + s.lebat[0] + ")</span></div>" +
